@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Lokale Streamdeck-bediening voor je Windows-pc">
+  <title>Streamdeck</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <section id="pair-view" class="pair-card" aria-labelledby="pair-title">
+      <img src="/icon.svg" alt="" width="72" height="72">
+      <p class="eyebrow">Verbinden met je pc</p>
+      <h1 id="pair-title">Streamdeck</h1>
+      <p>Voer de zes cijfers in die op het scherm van de pc staan.</p>
+      <form id="pair-form">
+        <label for="pair-code">Koppelcode</label>
+        <input id="pair-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
+        <button class="primary-button" type="submit">Koppelen</button>
+      </form>
+      <p id="pair-error" class="message error" role="alert" hidden></p>
+    </section>
+
+    <section id="deck-view" hidden aria-labelledby="deck-title">
+      <header class="deck-header">
+        <div>
+          <p class="eyebrow">Verbonden met je pc</p>
+          <h1 id="deck-title">Streamdeck</h1>
+        </div>
+        <span id="connection-status" class="status">Online</span>
+      </header>
+      <div id="buttons" class="button-grid"></div>
+      <p id="action-message" class="message" role="status" aria-live="polite"></p>
+      <div class="deck-actions">
+        <button id="fullscreen-button" class="secondary-button" type="button">Volledig scherm</button>
+        <button id="lock-button" class="secondary-button" type="button">Vergrendel</button>
+      </div>
+    </section>
+  </main>
+  <footer>Alleen gebruiken op je eigen vertrouwde wifi-netwerk.</footer>
+</body>
+</html>
