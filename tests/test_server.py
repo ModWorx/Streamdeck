@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from pc_helper.config import load_config
+from pc_helper.executor import ActionError
 from pc_helper.server import StreamdeckServer
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,9 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 class FakeExecutor:
     def __init__(self):
         self.actions = []
+        self.volume_muted = False
+        self.state_error = None
 
     def execute(self, action):
         self.actions.append(action)
+
+    def get_state(self):
+        if self.state_error:
+            raise self.state_error
+        return {"volumeMuted": self.volume_muted}
 
 
 class ServerTests(unittest.TestCase):
@@ -95,6 +103,22 @@ class ServerTests(unittest.TestCase):
         self.assertNotIn("action", data["buttons"][0])
         status, _, _ = self.request("GET", "/api/config", headers=self.auth("wrong"))
         self.assertEqual(status, 401)
+
+    def test_state_requires_pairing_and_returns_volume_status(self):
+        status, _, _ = self.request("GET", "/api/state")
+        self.assertEqual(status, 401)
+        token = self.pair()
+        self.executor.volume_muted = True
+        status, _, data = self.request("GET", "/api/state", headers=self.auth(token))
+        self.assertEqual(status, 200)
+        self.assertEqual(data, {"volumeMuted": True})
+
+    def test_state_is_unknown_when_windows_audio_is_unavailable(self):
+        token = self.pair()
+        self.executor.state_error = ActionError("geen audio")
+        status, _, data = self.request("GET", "/api/state", headers=self.auth(token))
+        self.assertEqual(status, 200)
+        self.assertEqual(data, {"volumeMuted": None})
 
     def test_only_configured_action_can_execute(self):
         token = self.pair()

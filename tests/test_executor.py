@@ -34,6 +34,18 @@ class ExecutorTests(unittest.TestCase):
         executor.execute({"type": "hotkey", "keys": ["volume_up"]})
         self.assertEqual([(call[0], call[2]) for call in user32.calls], [(0xAF, 0), (0xAF, 2)])
 
+    def test_volume_state_uses_reader(self):
+        executor = WindowsExecutor(platform_name="nt", volume_reader=lambda: True)
+        self.assertEqual(executor.get_state(), {"volumeMuted": True})
+
+    def test_missing_volume_state_remains_unknown(self):
+        executor = WindowsExecutor(platform_name="nt", volume_reader=lambda: None)
+        self.assertEqual(executor.get_state(), {"volumeMuted": None})
+
+    def test_non_windows_volume_state_is_unknown(self):
+        executor = WindowsExecutor(platform_name="posix", volume_reader=lambda: True)
+        self.assertEqual(executor.get_state(), {"volumeMuted": None})
+
     def test_non_windows_system_refuses_actions(self):
         executor = WindowsExecutor(platform_name="posix")
         with self.assertRaises(ActionError):

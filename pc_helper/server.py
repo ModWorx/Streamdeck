@@ -61,6 +61,17 @@ class StreamdeckHandler(BaseHTTPRequestHandler):
                 return
             self._json_response(200, {"buttons": public_buttons(self.server.config)})
             return
+        if path == "/api/state":
+            if not self._authorized():
+                self._json_response(401, {"error": "Koppel eerst dit apparaat."})
+                return
+            try:
+                state = self.server.executor.get_state()
+            except Exception as error:
+                logging.getLogger(__name__).info("Status niet beschikbaar: %s", error)
+                state = {"volumeMuted": None}
+            self._json_response(200, state)
+            return
         if path in STATIC_FILES:
             self._static(STATIC_FILES[path])
             return

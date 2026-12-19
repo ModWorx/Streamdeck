@@ -16,6 +16,7 @@
       "label": "Geluid dempen",
       "icon": "🔇",
       "color": "red",
+      "state": "volumeMuted",
       "action": {
         "type": "hotkey",
         "keys": ["volume_mute"]
@@ -26,6 +27,7 @@
       "label": "Volume omlaag",
       "icon": "🔉",
       "color": "blue",
+      "repeat": true,
       "action": {
         "type": "hotkey",
         "keys": ["volume_down"]
@@ -36,6 +38,7 @@
       "label": "Volume omhoog",
       "icon": "🔊",
       "color": "green",
+      "repeat": true,
       "action": {
         "type": "hotkey",
         "keys": ["volume_up"]

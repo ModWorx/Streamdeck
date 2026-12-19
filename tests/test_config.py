@@ -22,7 +22,23 @@ class ConfigTests(unittest.TestCase):
         buttons = public_buttons(self.config)
         self.assertEqual(buttons[0]["id"], "discord-mute")
         self.assertNotIn("action", buttons[0])
-        self.assertEqual(set(buttons[0]), {"id", "label", "icon", "color"})
+        self.assertEqual(set(buttons[0]), {"id", "label", "icon", "color", "repeat", "state"})
+        self.assertFalse(buttons[0]["repeat"])
+        self.assertIsNone(buttons[0]["state"])
+        self.assertTrue(buttons[2]["repeat"])
+        self.assertEqual(buttons[1]["state"], "volumeMuted")
+
+    def test_invalid_repeat_is_rejected(self):
+        data = copy.deepcopy(self.config)
+        data["buttons"][0]["repeat"] = "yes"
+        with self.assertRaises(ConfigError):
+            validate_config(data)
+
+    def test_invalid_state_is_rejected(self):
+        data = copy.deepcopy(self.config)
+        data["buttons"][0]["state"] = "discordMuted"
+        with self.assertRaises(ConfigError):
+            validate_config(data)
 
     def test_duplicate_ids_are_rejected(self):
         data = copy.deepcopy(self.config)

@@ -9,7 +9,6 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
 </head>
 <body>
   <main class="app">
@@ -21,7 +20,7 @@
       <form id="pair-form">
         <label for="pair-code">Koppelcode</label>
         <input id="pair-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
-        <button class="primary-button" type="submit">Koppelen</button>
+        <button id="pair-submit" class="primary-button" type="submit">Koppelen</button>
       </form>
       <p id="pair-error" class="message error" role="alert" hidden></p>
     </section>
@@ -32,9 +31,10 @@
           <p class="eyebrow">Verbonden met je pc</p>
           <h1 id="deck-title">Streamdeck</h1>
         </div>
-        <span id="connection-status" class="status">Online</span>
+        <span id="connection-status" class="status" role="status" aria-live="polite">Online</span>
       </header>
       <div id="buttons" class="button-grid"></div>
+      <p class="hint">Houd de volume-knoppen ingedrukt om herhaaldelijk te veranderen.</p>
       <p id="action-message" class="message" role="status" aria-live="polite"></p>
       <div class="deck-actions">
         <button id="fullscreen-button" class="secondary-button" type="button">Volledig scherm</button>
@@ -43,5 +43,6 @@
     </section>
   </main>
   <footer>Alleen gebruiken op je eigen vertrouwde wifi-netwerk.</footer>
+  <script src="/app.js"></script>
 </body>
 </html>

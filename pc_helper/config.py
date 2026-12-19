@@ -73,6 +73,10 @@ def validate_config(data):
         button["icon"] = _required_string(button.get("icon"), "Het icoon", 16)
         if button.get("color") not in ALLOWED_COLORS:
             raise ConfigError("Kies een ondersteunde knopkleur.")
+        if not isinstance(button.get("repeat", False), bool):
+            raise ConfigError("De repeat-instelling moet waar of onwaar zijn.")
+        if button.get("state") not in (None, "volumeMuted"):
+            raise ConfigError("De statusinstelling wordt niet ondersteund.")
         _validate_action(button.get("action"))
     return data
 
@@ -101,6 +105,8 @@ def public_buttons(config):
             "label": button["label"],
             "icon": button["icon"],
             "color": button["color"],
+            "repeat": button.get("repeat", False),
+            "state": button.get("state"),
         }
         for button in config["buttons"]
     ]
