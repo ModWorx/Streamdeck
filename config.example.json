@@ -5,7 +5,7 @@
       "id": "discord-mute",
       "label": "Discord dempen",
       "icon": "🎙️",
-      "color": "#6d5dfc",
+      "color": "violet",
       "action": {
         "type": "hotkey",
         "keys": ["ctrl", "shift", "m"]
@@ -15,7 +15,8 @@
       "id": "volume-mute",
       "label": "Geluid dempen",
       "icon": "🔇",
-      "color": "#d1495b",
+      "color": "red",
+      "state": "volumeMuted",
       "action": {
         "type": "hotkey",
         "keys": ["volume_mute"]
@@ -25,7 +26,8 @@
       "id": "volume-down",
       "label": "Volume omlaag",
       "icon": "🔉",
-      "color": "#247ba0",
+      "color": "blue",
+      "repeat": true,
       "action": {
         "type": "hotkey",
         "keys": ["volume_down"]
@@ -35,7 +37,8 @@
       "id": "volume-up",
       "label": "Volume omhoog",
       "icon": "🔊",
-      "color": "#2a9d8f",
+      "color": "green",
+      "repeat": true,
       "action": {
         "type": "hotkey",
         "keys": ["volume_up"]
@@ -45,7 +48,7 @@
       "id": "media-play-pause",
       "label": "Media play/pauze",
       "icon": "⏯️",
-      "color": "#e09f3e",
+      "color": "amber",
       "action": {
         "type": "hotkey",
         "keys": ["media_play_pause"]
@@ -55,10 +58,10 @@
       "id": "screenshot",
       "label": "Screenshot",
       "icon": "📸",
-      "color": "#718096",
+      "color": "slate",
       "action": {
         "type": "hotkey",
-        "keys": ["win", "shift", "s"]
+        "keys": ["win", "printscreen"]
       }
     }
   ]
