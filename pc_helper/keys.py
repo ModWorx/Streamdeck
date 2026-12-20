@@ -16,6 +16,8 @@ KEY_CODES = {
     "right": 0x27,
     "down": 0x28,
     "printscreen": 0x2C,
+    "=": 0xBB,
+    "-": 0xBD,
     "volume_mute": 0xAD,
     "volume_down": 0xAE,
     "volume_up": 0xAF,
@@ -30,6 +32,9 @@ for letter in "abcdefghijklmnopqrstuvwxyz":
 
 for digit in "0123456789":
     KEY_CODES[digit] = ord(digit)
+
+for number in range(10):
+    KEY_CODES[f"numpad{number}"] = 0x60 + number
 
 for number in range(1, 25):
     KEY_CODES[f"f{number}"] = 0x70 + number - 1

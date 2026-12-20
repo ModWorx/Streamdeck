@@ -34,6 +34,14 @@ class ExecutorTests(unittest.TestCase):
         executor.execute({"type": "hotkey", "keys": ["volume_up"]})
         self.assertEqual([(call[0], call[2]) for call in user32.calls], [(0xAF, 0), (0xAF, 2)])
 
+    def test_simracing_keys_use_windows_virtual_key(self):
+        for key, expected in (("=", 0xBB), ("-", 0xBD), ("numpad7", 0x67)):
+            with self.subTest(key=key):
+                user32 = FakeUser32()
+                executor = WindowsExecutor(platform_name="nt", user32=user32, sleep=lambda _: None)
+                executor.execute({"type": "hotkey", "keys": [key]})
+                self.assertEqual([(call[0], call[2]) for call in user32.calls], [(expected, 0), (expected, 2)])
+
     def test_volume_state_uses_reader(self):
         executor = WindowsExecutor(platform_name="nt", volume_reader=lambda: True)
         self.assertEqual(executor.get_state(), {"volumeMuted": True})

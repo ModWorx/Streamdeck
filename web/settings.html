@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Beheer je lokale Streamdeck-knoppen en gameprofielen">
+  <title>Streamdeck-instellingen</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/settings.css">
+</head>
+<body>
+  <main class="app settings-app">
+    <header class="deck-header">
+      <div>
+        <p class="eyebrow">Lokaal beheerd op je pc</p>
+        <h1 id="settings-title">Instellingen</h1>
+      </div>
+      <span id="settings-connection" class="status offline" role="status" aria-live="polite">Niet verbonden</span>
+    </header>
+
+    <section id="settings-login" class="pair-card" aria-labelledby="settings-login-title" hidden>
+      <h2 id="settings-login-title">Koppelen vereist</h2>
+      <p id="settings-login-message">Open de Streamdeck en koppel dit apparaat eerst met de zescijferige code.</p>
+      <a class="primary-button link-button" href="/">Naar de Streamdeck</a>
+    </section>
+
+    <section id="settings-editor" aria-labelledby="settings-title" hidden>
+      <div class="settings-toolbar">
+        <label for="settings-profile">Gameprofiel</label>
+        <select id="settings-profile" aria-label="Kies een gameprofiel"></select>
+      </div>
+      <p class="hint">Kies iRacing, Assetto Corsa of Algemeen. Pas daarna de knoppen en sneltoetsen aan.</p>
+      <p class="hint">Gebruik bijvoorbeeld <code>ctrl, a</code>, <code>shift, b</code> of één toets zoals <code>a</code>. Controleer de binding in de Controls van je game.</p>
+      <p id="settings-message" class="message" role="status" aria-live="polite"></p>
+      <div id="settings-buttons" class="settings-list"></div>
+      <div class="settings-edit-actions">
+        <button id="settings-add" class="secondary-button" type="button">Knop toevoegen</button>
+        <button id="settings-retry" class="secondary-button" type="button" hidden>Opnieuw proberen</button>
+      </div>
+      <div class="settings-save-actions">
+        <button id="settings-save" class="primary-button" type="button">Opslaan op de pc</button>
+        <a id="settings-back" class="secondary-button link-button" href="/">Terug naar de Streamdeck</a>
+      </div>
+    </section>
+    <noscript>
+      <p class="message error">JavaScript is nodig om de instellingen te bewerken.</p>
+    </noscript>
+  </main>
+  <footer>Wijzigingen worden alleen op je eigen pc opgeslagen via je gekoppelde sessie.</footer>
+  <script src="/settings.js"></script>
+</body>
+</html>

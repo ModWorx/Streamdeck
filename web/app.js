@@ -819,6 +819,11 @@
       listen(pairForm, "submit", pair);
       listen(lockButton, "click", lock);
       listen(fullscreenButton, "click", toggleFullscreen);
+      listen(window, "pageshow", function () {
+        if (token && !manuallyLocked) {
+          connect();
+        }
+      });
       listen(document, "mouseup", stopHold);
       listen(document, "touchend", stopHold);
       listen(document, "touchcancel", stopHold);

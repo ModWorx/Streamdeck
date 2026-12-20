@@ -24,9 +24,11 @@ jobs:
       - name: Compile Python
         run: python -m compileall -q pc_helper tests
       - name: JavaScript tests
-        run: node --test tests/test_frontend.js
+        run: node --test tests/test_frontend.js tests/test_settings_frontend.js
       - name: JavaScript syntax
         run: node --check web/app.js
+      - name: Settings JavaScript syntax
+        run: node --check web/settings.js
       - name: Validate JSON and configuration
         shell: pwsh
         run: |

@@ -1,0 +1,232 @@
+.settings-app {
+  max-width: 1100px;
+}
+
+.settings-app h2 {
+  margin-top: 0;
+}
+
+.link-button {
+  display: inline-block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
+
+.primary-button.link-button {
+  display: block;
+}
+
+.settings-toolbar {
+  margin: 20px 0 12px;
+  padding: 16px;
+  border: 1px solid #3b4a68;
+  border-radius: 18px;
+  background: #1d293d;
+}
+
+.settings-toolbar label {
+  margin-bottom: 8px;
+}
+
+select {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 14px;
+  border: 2px solid #60708e;
+  border-radius: 12px;
+  background: #111827;
+  color: #fff;
+  font: inherit;
+  font-size: 1.05rem;
+}
+
+select:focus {
+  border-color: #a5b4fc;
+}
+
+code {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #111827;
+  color: #fde68a;
+  font-size: 0.95em;
+}
+
+.settings-list {
+  display: block;
+  margin-top: 16px;
+}
+
+.settings-row {
+  display: block;
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid #3b4a68;
+  border-radius: 18px;
+  background: #1d293d;
+}
+
+.settings-row-header {
+  display: block;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.settings-row-id {
+  display: inline-block;
+  max-width: 75%;
+  color: #aebcd4;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.settings-delete {
+  float: right;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #9f4054;
+  border-radius: 10px;
+  background: #6b2737;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.settings-field {
+  display: block;
+  margin: 12px 0;
+}
+
+.settings-field > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #d5deed;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.settings-row input[type="text"] {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 11px 12px;
+  border: 2px solid #60708e;
+  border-radius: 10px;
+  background: #111827;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+.settings-row input[type="text"]:focus {
+  border-color: #a5b4fc;
+}
+
+.settings-row input[type="checkbox"] {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  margin: 0 8px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  vertical-align: middle;
+}
+
+.settings-check {
+  display: block;
+  min-height: 44px;
+  color: #d5deed;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.settings-check input {
+  margin-right: 8px;
+}
+
+.settings-readonly {
+  margin: 8px 0 0;
+  color: #fde68a;
+  line-height: 1.45;
+}
+
+.settings-edit-actions,
+.settings-save-actions {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.settings-save-actions .primary-button {
+  margin-bottom: 12px;
+}
+
+.settings-save-actions .secondary-button {
+  margin: 6px;
+}
+
+.settings-edit-actions .secondary-button {
+  margin: 6px;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+@media (min-width: 700px) {
+  .settings-row {
+    padding: 20px;
+  }
+}
+
+@supports (display: grid) {
+  .settings-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-gap: 12px;
+    gap: 12px;
+  }
+
+  .settings-field-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@supports (display: grid) and (gap: 12px) {
+  .settings-field {
+    margin: 0;
+  }
+}
+
+@supports (display: flex) {
+  .settings-row-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow: visible;
+  }
+
+  .settings-row-id {
+    max-width: none;
+  }
+
+  .settings-delete {
+    float: none;
+    flex: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .settings-fields {
+    display: block;
+  }
+}

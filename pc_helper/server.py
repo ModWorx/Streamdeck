@@ -12,7 +12,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .config import action_for, public_buttons
+from .config import (
+    ConfigError,
+    ConfigWriteError,
+    action_for,
+    public_config,
+    save_config,
+    set_active_profile,
+    settings_view,
+    update_settings,
+)
 from .executor import ActionError, WindowsExecutor
 
 ACTION_PATH = re.compile(r"/api/actions/([a-z0-9-]{1,64})")
@@ -23,6 +32,9 @@ STATIC_FILES = {
     "/styles.css": "styles.css",
     "/manifest.webmanifest": "manifest.webmanifest",
     "/icon.svg": "icon.svg",
+    "/settings.html": "settings.html",
+    "/settings.js": "settings.js",
+    "/settings.css": "settings.css",
 }
 
 
@@ -30,9 +42,10 @@ class StreamdeckServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
-    def __init__(self, address, config, web_root, executor=None, pairing_code=None):
+    def __init__(self, address, config, web_root, executor=None, pairing_code=None, config_path=None):
         super().__init__(address, StreamdeckHandler)
         self.config = config
+        self.config_path = Path(config_path) if config_path is not None else None
         self.web_root = Path(web_root).resolve()
         self.executor = executor or WindowsExecutor()
         self.pairing_code = pairing_code or f"{secrets.randbelow(1000000):06d}"
@@ -40,6 +53,7 @@ class StreamdeckServer(ThreadingHTTPServer):
         self.pair_attempts = {}
         self.action_lock = threading.Lock()
         self.state_lock = threading.Lock()
+        self.config_lock = threading.RLock()
 
 
 class StreamdeckHandler(BaseHTTPRequestHandler):
@@ -59,7 +73,17 @@ class StreamdeckHandler(BaseHTTPRequestHandler):
             if not self._authorized():
                 self._json_response(401, {"error": "Koppel eerst dit apparaat."})
                 return
-            self._json_response(200, {"buttons": public_buttons(self.server.config)})
+            with self.server.config_lock:
+                response = public_config(self.server.config)
+            self._json_response(200, response)
+            return
+        if path == "/api/settings":
+            if not self._authorized():
+                self._json_response(401, {"error": "Koppel eerst dit apparaat."})
+                return
+            with self.server.config_lock:
+                response = settings_view(self.server.config)
+            self._json_response(200, response)
             return
         if path == "/api/state":
             if not self._authorized():
@@ -87,6 +111,12 @@ class StreamdeckHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/pair":
             self._pair()
+            return
+        if path == "/api/settings":
+            self._settings_save()
+            return
+        if path == "/api/settings/active":
+            self._settings_activate()
             return
         if path == "/api/logout":
             if not self._authorized():
@@ -119,6 +149,56 @@ class StreamdeckHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
+    def _settings_save(self):
+        if not self._authorized():
+            self._json_response(401, {"error": "Koppel eerst dit apparaat."})
+            return
+        data = self._json_body(maximum=65536)
+        if data is None:
+            return
+        if set(data) != {"profile", "buttons"}:
+            self._json_response(400, {"error": "Geef een profiel en een knoppenlijst op."})
+            return
+        self._write_settings(data["profile"], data["buttons"])
+
+    def _settings_activate(self):
+        if not self._authorized():
+            self._json_response(401, {"error": "Koppel eerst dit apparaat."})
+            return
+        data = self._json_body()
+        if data is None:
+            return
+        if set(data) != {"profile"}:
+            self._json_response(400, {"error": "Geef een profiel op."})
+            return
+        self._write_settings(data["profile"], None)
+
+    def _write_settings(self, profile_id, buttons):
+        if self.server.config_path is None:
+            self._json_response(503, {"error": "Opslaan is niet beschikbaar voor deze server."})
+            return
+        try:
+            with self.server.config_lock:
+                if buttons is None:
+                    updated = set_active_profile(self.server.config, profile_id)
+                else:
+                    updated = update_settings(self.server.config, profile_id, buttons)
+                save_config(self.server.config_path, updated)
+                self.server.config = updated
+                response = {
+                    "ok": True,
+                    "settings": settings_view(updated),
+                    "config": public_config(updated),
+                }
+        except ConfigError as error:
+            self._json_response(400, {"error": str(error)})
+            return
+        except ConfigWriteError as error:
+            logging.getLogger(__name__).error("Configuratie opslaan mislukt: %s", error)
+            self._json_response(500, {"error": "De configuratie kon niet worden opgeslagen."})
+            return
+        self._json_response(200, response)
+
     def _pair(self):
         if self._pair_blocked():
             self._json_response(429, {"error": "Te veel pogingen. Wacht vijf minuten."})
@@ -144,7 +224,8 @@ class StreamdeckHandler(BaseHTTPRequestHandler):
             return
         if not self._empty_body():
             return
-        action = action_for(self.server.config, identifier)
+        with self.server.config_lock:
+            action = action_for(self.server.config, identifier)
         if action is None:
             self._json_response(404, {"error": "Deze knop bestaat niet."})
             return
@@ -196,7 +277,7 @@ class StreamdeckHandler(BaseHTTPRequestHandler):
             attempts.append(time.monotonic())
             self.server.pair_attempts[self.client_address[0]] = attempts[-5:]
 
-    def _json_body(self):
+    def _json_body(self, maximum=4096):
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
         if content_type != "application/json":
             self._json_response(415, {"error": "Gebruik application/json."})
@@ -206,7 +287,7 @@ class StreamdeckHandler(BaseHTTPRequestHandler):
         except ValueError:
             self._json_response(411, {"error": "Content-Length ontbreekt."})
             return None
-        if length < 0 or length > 4096:
+        if length < 0 or length > maximum:
             self._json_response(413, {"error": "Request is te groot."})
             return None
         try:

@@ -539,6 +539,17 @@ test("stop verwijdert globale listeners en voorkomt een stille herstart", () => 
   assert.equal(harness.xhr.requests.length, requestCount);
 });
 
+test("pageshow ververst het deck na een profielwissel", () => {
+  const harness = createHarness();
+  startPaired(harness, buttons.map(button => Object.assign({}, button, {state: null})));
+  harness.window.dispatchEvent({type: "pageshow"});
+  const config = request(harness, "GET", "/api/config");
+  config.respond(200, {buttons: [{id: "ir-pit-limiter", label: "Pit limiter", icon: "🏁", color: "red", repeat: false, state: null}]});
+  const refreshed = harness.document.getElementById("buttons").children;
+  assert.equal(refreshed.length, 1);
+  assert.equal(refreshed[0].getAttribute("data-id"), "ir-pit-limiter");
+});
+
 test("frontend vermijdt moderne syntax en browser-API's voor oudere Android", () => {
   const source = fs.readFileSync(path.join(__dirname, "../web/app.js"), "utf8");
   assert.doesNotMatch(source, /=>|`|\basync\s+|\bawait\s+|\bconst\s+|\blet\s+|\bfetch\s*\(|replaceChildren|\.append\s*\(/);
