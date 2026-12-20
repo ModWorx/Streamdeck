@@ -56,7 +56,7 @@ def main():
         host = args.host or ("0.0.0.0" if args.lan else "127.0.0.1")
         if not 1 <= args.port <= 65535:
             raise ConfigError("De poort moet tussen 1 en 65535 liggen.")
-        server = StreamdeckServer((host, args.port), config, args.web_root)
+        server = StreamdeckServer((host, args.port), config, args.web_root, config_path=args.config)
     except (ConfigError, OSError) as error:
         raise SystemExit(f"Fout: {error}") from error
     port = server.server_address[1]

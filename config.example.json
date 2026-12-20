@@ -1,68 +1,304 @@
 {
-  "version": 1,
-  "buttons": [
+  "version": 2,
+  "activeProfile": "iracing",
+  "profiles": [
     {
-      "id": "discord-mute",
-      "label": "Discord dempen",
-      "icon": "🎙️",
-      "color": "violet",
-      "action": {
-        "type": "hotkey",
-        "keys": ["ctrl", "shift", "m"]
-      }
+      "id": "default",
+      "label": "Algemeen",
+      "buttons": [
+        {
+          "id": "discord-mute",
+          "label": "Discord dempen",
+          "icon": "🎙️",
+          "color": "violet",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "ctrl",
+              "shift",
+              "m"
+            ]
+          }
+        },
+        {
+          "id": "volume-mute",
+          "label": "Geluid dempen",
+          "icon": "🔇",
+          "color": "red",
+          "state": "volumeMuted",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "volume_mute"
+            ]
+          }
+        },
+        {
+          "id": "volume-down",
+          "label": "Volume omlaag",
+          "icon": "🔉",
+          "color": "blue",
+          "repeat": true,
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "volume_down"
+            ]
+          }
+        },
+        {
+          "id": "volume-up",
+          "label": "Volume omhoog",
+          "icon": "🔊",
+          "color": "green",
+          "repeat": true,
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "volume_up"
+            ]
+          }
+        },
+        {
+          "id": "media-play-pause",
+          "label": "Media play/pauze",
+          "icon": "⏯️",
+          "color": "amber",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "media_play_pause"
+            ]
+          }
+        },
+        {
+          "id": "screenshot",
+          "label": "Screenshot",
+          "icon": "📸",
+          "color": "slate",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "win",
+              "printscreen"
+            ]
+          }
+        }
+      ]
     },
     {
-      "id": "volume-mute",
-      "label": "Geluid dempen",
-      "icon": "🔇",
-      "color": "red",
-      "state": "volumeMuted",
-      "action": {
-        "type": "hotkey",
-        "keys": ["volume_mute"]
-      }
+      "id": "iracing",
+      "label": "iRacing",
+      "buttons": [
+        {
+          "id": "ir-pit-limiter",
+          "label": "Pit limiter",
+          "icon": "🏁",
+          "color": "red",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "a"
+            ]
+          }
+        },
+        {
+          "id": "ir-headlights",
+          "label": "Koplampen",
+          "icon": "💡",
+          "color": "amber",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "l"
+            ]
+          }
+        },
+        {
+          "id": "ir-wipers",
+          "label": "Ruitenwissers",
+          "icon": "🌧️",
+          "color": "blue",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "w"
+            ]
+          }
+        },
+        {
+          "id": "ir-horn",
+          "label": "Claxon",
+          "icon": "📢",
+          "color": "violet",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "h"
+            ]
+          }
+        },
+        {
+          "id": "ir-abs",
+          "label": "ABS",
+          "icon": "🅰️",
+          "color": "slate",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "ctrl",
+              "a"
+            ]
+          }
+        },
+        {
+          "id": "ir-tc",
+          "label": "Traction control",
+          "icon": "🛞",
+          "color": "green",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "ctrl",
+              "t"
+            ]
+          }
+        },
+        {
+          "id": "ir-brake-bias-up",
+          "label": "Brake bias +",
+          "icon": "➕",
+          "color": "green",
+          "repeat": true,
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "="
+            ]
+          }
+        },
+        {
+          "id": "ir-brake-bias-down",
+          "label": "Brake bias −",
+          "icon": "➖",
+          "color": "red",
+          "repeat": true,
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "-"
+            ]
+          }
+        }
+      ]
     },
     {
-      "id": "volume-down",
-      "label": "Volume omlaag",
-      "icon": "🔉",
-      "color": "blue",
-      "repeat": true,
-      "action": {
-        "type": "hotkey",
-        "keys": ["volume_down"]
-      }
-    },
-    {
-      "id": "volume-up",
-      "label": "Volume omhoog",
-      "icon": "🔊",
-      "color": "green",
-      "repeat": true,
-      "action": {
-        "type": "hotkey",
-        "keys": ["volume_up"]
-      }
-    },
-    {
-      "id": "media-play-pause",
-      "label": "Media play/pauze",
-      "icon": "⏯️",
-      "color": "amber",
-      "action": {
-        "type": "hotkey",
-        "keys": ["media_play_pause"]
-      }
-    },
-    {
-      "id": "screenshot",
-      "label": "Screenshot",
-      "icon": "📸",
-      "color": "slate",
-      "action": {
-        "type": "hotkey",
-        "keys": ["win", "printscreen"]
-      }
+      "id": "assetto-corsa",
+      "label": "Assetto Corsa",
+      "buttons": [
+        {
+          "id": "ac-pit-limiter",
+          "label": "Pit limiter",
+          "icon": "🏁",
+          "color": "red",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "p"
+            ]
+          }
+        },
+        {
+          "id": "ac-headlights",
+          "label": "Koplampen",
+          "icon": "💡",
+          "color": "amber",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "numpad7"
+            ]
+          }
+        },
+        {
+          "id": "ac-wipers",
+          "label": "Ruitenwissers",
+          "icon": "🌧️",
+          "color": "blue",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "w"
+            ]
+          }
+        },
+        {
+          "id": "ac-horn",
+          "label": "Claxon",
+          "icon": "📢",
+          "color": "violet",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "h"
+            ]
+          }
+        },
+        {
+          "id": "ac-abs",
+          "label": "ABS",
+          "icon": "🅰️",
+          "color": "slate",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "ctrl",
+              "a"
+            ]
+          }
+        },
+        {
+          "id": "ac-tc",
+          "label": "Traction control",
+          "icon": "🛞",
+          "color": "green",
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "ctrl",
+              "t"
+            ]
+          }
+        },
+        {
+          "id": "ac-brake-bias-up",
+          "label": "Brake bias +",
+          "icon": "➕",
+          "color": "green",
+          "repeat": true,
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "ctrl",
+              "b"
+            ]
+          }
+        },
+        {
+          "id": "ac-brake-bias-down",
+          "label": "Brake bias −",
+          "icon": "➖",
+          "color": "red",
+          "repeat": true,
+          "action": {
+            "type": "hotkey",
+            "keys": [
+              "shift",
+              "b"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

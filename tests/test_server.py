@@ -1,12 +1,14 @@
+import copy
 import hashlib
 import http.client
 import json
 import logging
+import tempfile
 import threading
 import unittest
 from pathlib import Path
 
-from pc_helper.config import load_config
+from pc_helper.config import load_config, profile_buttons, save_config, set_active_profile
 from pc_helper.executor import ActionError
 from pc_helper.server import StreamdeckServer
 
@@ -31,7 +33,10 @@ class FakeExecutor:
 class ServerTests(unittest.TestCase):
     def setUp(self):
         logging.disable(logging.CRITICAL)
-        self.config = load_config(ROOT / "config.example.json")
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.config_path = Path(self.tempdir.name) / "config.json"
+        self.config = set_active_profile(load_config(ROOT / "config.example.json"), "default")
+        save_config(self.config_path, self.config)
         self.executor = FakeExecutor()
         self.server = StreamdeckServer(
             ("127.0.0.1", 0),
@@ -39,6 +44,7 @@ class ServerTests(unittest.TestCase):
             ROOT / "web",
             executor=self.executor,
             pairing_code="123456",
+            config_path=self.config_path,
         )
         self.port = self.server.server_address[1]
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -48,6 +54,7 @@ class ServerTests(unittest.TestCase):
         self.server.shutdown()
         self.server.server_close()
         self.thread.join(timeout=2)
+        self.tempdir.cleanup()
         logging.disable(logging.NOTSET)
 
     def request(self, method, path, body=None, headers=None):
@@ -76,6 +83,14 @@ class ServerTests(unittest.TestCase):
     def auth(self, token):
         return {"Authorization": f"Bearer {token}"}
 
+    def settings_payload(self, token):
+        status, _, data = self.request("GET", "/api/settings", headers=self.auth(token))
+        self.assertEqual(status, 200)
+        return [
+            {key: value for key, value in button.items() if key != "editable"}
+            for button in data["buttons"]
+        ]
+
     def test_static_page_and_health_have_security_headers(self):
         status, headers, body = self.request("GET", "/")
         self.assertEqual(status, 200)
@@ -84,6 +99,9 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
         status, _, data = self.request("GET", "/api/health")
         self.assertEqual((status, data), (200, {"status": "ok"}))
+        status, _, body = self.request("GET", "/settings.html")
+        self.assertEqual(status, 200)
+        self.assertIn('id="settings-editor"', body)
 
     def test_config_and_actions_require_pairing(self):
         status, _, _ = self.request("GET", "/api/config")
@@ -100,6 +118,7 @@ class ServerTests(unittest.TestCase):
         status, _, data = self.request("GET", "/api/config", headers=self.auth(token))
         self.assertEqual(status, 200)
         self.assertEqual(len(data["buttons"]), 6)
+        self.assertEqual(data["activeProfile"], "default")
         self.assertNotIn("action", data["buttons"][0])
         status, _, _ = self.request("GET", "/api/config", headers=self.auth("wrong"))
         self.assertEqual(status, 401)
@@ -125,7 +144,7 @@ class ServerTests(unittest.TestCase):
         status, _, data = self.request("POST", "/api/actions/volume-up", headers=self.auth(token))
         self.assertEqual(status, 200)
         self.assertEqual(data, {"ok": True, "id": "volume-up"})
-        self.assertEqual(self.executor.actions, [self.config["buttons"][3]["action"]])
+        self.assertEqual(self.executor.actions, [profile_buttons(self.config, "default")[3]["action"]])
         status, _, _ = self.request("POST", "/api/actions/not-configured", headers=self.auth(token))
         self.assertEqual(status, 404)
         status, _, _ = self.request(
@@ -136,6 +155,119 @@ class ServerTests(unittest.TestCase):
         )
         self.assertEqual(status, 400)
         self.assertEqual(len(self.executor.actions), 1)
+
+    def test_settings_require_pairing_and_expose_only_hotkeys(self):
+        status, _, _ = self.request("GET", "/api/settings")
+        self.assertEqual(status, 401)
+        status, _, _ = self.request("POST", "/api/settings", {"profile": "default", "buttons": []})
+        self.assertEqual(status, 401)
+        token = self.pair()
+        status, _, data = self.request("GET", "/api/settings", headers=self.auth(token))
+        self.assertEqual(status, 200)
+        self.assertEqual(data["activeProfile"], "default")
+        self.assertEqual(
+            {profile["id"] for profile in data["profiles"]},
+            {"default", "iracing", "assetto-corsa"},
+        )
+        self.assertIn("keys", data["buttons"][0])
+        self.assertNotIn("action", data["buttons"][0])
+
+    def test_non_hotkey_settings_are_read_only_over_http(self):
+        changed = copy.deepcopy(self.config)
+        profile_buttons(changed, "default")[0]["action"] = {
+            "type": "app",
+            "path": "C:\\Windows\\system32\\calc.exe",
+        }
+        save_config(self.config_path, changed)
+        self.server.config = changed
+        token = self.pair()
+        status, _, data = self.request("GET", "/api/settings", headers=self.auth(token))
+        self.assertEqual(status, 200)
+        self.assertFalse(data["profileEditable"])
+        self.assertFalse(data["buttons"][0]["editable"])
+        self.assertNotIn("action", data["buttons"][0])
+        self.assertNotIn("keys", data["buttons"][0])
+        status, _, _ = self.request(
+            "POST",
+            "/api/settings",
+            {"profile": "default", "buttons": []},
+            self.auth(token),
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(load_config(self.config_path)["profiles"][0]["buttons"][0]["action"]["type"], "app")
+
+    def test_settings_save_persists_valid_hotkeys(self):
+        token = self.pair()
+        payload = self.settings_payload(token)
+        payload[0]["label"] = "Aangepaste knop"
+        payload[0]["keys"] = ["ctrl", "shift", "f12"]
+        status, _, data = self.request(
+            "POST",
+            "/api/settings",
+            {"profile": "default", "buttons": payload},
+            self.auth(token),
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["settings"]["buttons"][0]["label"], "Aangepaste knop")
+        loaded = load_config(self.config_path)
+        changed = profile_buttons(loaded, "default")[0]
+        self.assertEqual(changed["label"], "Aangepaste knop")
+        self.assertEqual(changed["action"]["keys"], ["ctrl", "shift", "f12"])
+        status, _, _ = self.request("POST", "/api/actions/discord-mute", headers=self.auth(token))
+        self.assertEqual(status, 200)
+        self.assertEqual(self.executor.actions[-1]["keys"], ["ctrl", "shift", "f12"])
+
+    def test_settings_reject_injection_and_preserve_file(self):
+        token = self.pair()
+        payload = self.settings_payload(token)
+        payload[0]["action"] = {"type": "app", "path": "C:\\Windows\\system32\\calc.exe"}
+        status, _, _ = self.request(
+            "POST",
+            "/api/settings",
+            {"profile": "default", "buttons": payload},
+            self.auth(token),
+        )
+        self.assertEqual(status, 400)
+        loaded = load_config(self.config_path)
+        self.assertEqual(profile_buttons(loaded, "default")[0]["action"]["type"], "hotkey")
+        payload = self.settings_payload(token)
+        headers = self.auth(token)
+        headers["Origin"] = "http://evil.example"
+        status, _, _ = self.request(
+            "POST",
+            "/api/settings",
+            {"profile": "default", "buttons": payload},
+            headers,
+        )
+        self.assertEqual(status, 403)
+
+    def test_profile_activation_persists(self):
+        token = self.pair()
+        status, _, data = self.request(
+            "POST",
+            "/api/settings/active",
+            {"profile": "iracing"},
+            self.auth(token),
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(data["config"]["activeProfile"], "iracing")
+        status, _, config = self.request("GET", "/api/config", headers=self.auth(token))
+        self.assertEqual(status, 200)
+        self.assertEqual(config["buttons"][0]["id"], "ir-pit-limiter")
+        self.assertEqual(load_config(self.config_path)["activeProfile"], "iracing")
+        status, _, _ = self.request("POST", "/api/actions/volume-up", headers=self.auth(token))
+        self.assertEqual(status, 404)
+        status, _, _ = self.request("POST", "/api/actions/ir-pit-limiter", headers=self.auth(token))
+        self.assertEqual(status, 200)
+        self.assertEqual(self.executor.actions[-1]["keys"], ["a"])
+        status, _, _ = self.request(
+            "POST",
+            "/api/settings/active",
+            {"profile": "unknown"},
+            self.auth(token),
+        )
+        self.assertEqual(status, 400)
 
     def test_logout_revokes_session(self):
         token = self.pair()
